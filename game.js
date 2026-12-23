@@ -232,6 +232,7 @@ function play() {
   }
   const shade2 = (v) => { const c = G.l.shadow.camera; Object.assign(c, { left: -v, right: v, top: v, bottom: -v, near: v > 20 ? -60 : 1, far: v > 20 ? 130 : 70 }); c.updateProjectionMatrix(); };
   function swipe(dt) { const k = slide; k.q = Math.min(1, k.q + dt / 0.9); const e = k.q < 0.5 ? 4 * k.q ** 3 : 1 - (2 - 2 * k.q) ** 3 / 2; k.old.g.position.copy(rightV).multiplyScalar(-k.way * k.d * e); wd.g.position.copy(rightV).multiplyScalar(k.way * k.d * (1 - e)); if (k.q >= 1) { k.old.g.visible = false; k.old.g.position.set(0, 0, 0); wd.g.position.set(0, 0, 0); slide = null; state = 'free'; game.classList.remove('slide'); shade2(19); } }
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200)); setTimeout(() => KINDS.forEach((k) => idle(() => { if (k.g || slide) return; make(k); k.g.visible = false; })), 1800); // get the others ready early
   const cur = () => KINDS.indexOf(wd); $('#prev').onclick = () => swap(cur() - 1, -1); $('#nxt').onclick = () => swap(cur() + 1, 1); opts.forEach((o, i) => { o.onclick = () => swap(i, i > cur() ? 1 : -1); }); $('#more').onclick = () => swap(cur() + 1, 1);
   function people(dt) {
     const won = state === 'won', { crew, lift, folks } = wd, k2 = 1.06, C = (i, x, z, ry, p) => person(D, x, 0, z, ry, crew[i], won ? 'cheer' : p, T + i * 0.7, k2), ok = (i) => fixed.has(i); D.n = 0; D.base.identity();
