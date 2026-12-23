@@ -10,6 +10,8 @@ Click or tap a problem. On a computer, click the factory first to use the arrow 
 
 The customer results have three small animated scenes: costs dropping by half, savings stacking up, and shops being repaired after storms.
 
+The questions section has a small scene for each question, and the closing section shows a full workday at the plant.
+
 The pricing section has its own block crew: one worker for every license on the sliders.
 
 ## Why it stays light
