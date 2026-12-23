@@ -29,9 +29,8 @@ header{position:absolute;z-index:6;top:0;left:0;right:0}header .in{display:flex;
 /* ---- the game */
 h1,h2,h3{font-weight:700;letter-spacing:-.035em}
 #game,#game button,#game a{font-variant-ligatures:none}
-#cv{image-rendering:pixelated}
-#game{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:radial-gradient(90% 80% at 55% 55%,#efeae0,#d3ccbf);color:#14161a;font-family:Montserrat,sans-serif}
-#cv{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:pan-y;outline:0}#cv:focus-visible{outline:4px solid #ffd23f;outline-offset:-4px}
+#game{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#9fd0ff,#d8eeff 62%,#f2f9ff);color:#14161a;font-family:Montserrat,sans-serif}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y;outline:0}#cv:focus-visible{outline:4px solid #ffd23f;outline-offset:-4px}
 #say0{position:absolute;z-index:3;left:0;right:0;top:84px;pointer-events:none}#say0 h1{font-size:clamp(32px,min(3.9vw,6.6svh),64px);line-height:1}#say0 p{margin-top:12px;font-size:18px;font-weight:500;line-height:1.35;color:#2c3038}
 .spot,.pbtn,#hud,.card{border-radius:0}
 .spot{position:absolute;z-index:2;left:0;top:0;white-space:nowrap;border:0;cursor:pointer;background:#fff;color:#14161a;font:700 15px/1 Montserrat,sans-serif;padding:0 12px;min-height:34px;box-shadow:0 -3px 0 #0b0d18,0 3px 0 #0b0d18,-3px 0 0 #0b0d18,3px 0 0 #0b0d18,inset 0 -3px 0 #ff7a2a}.spot::after{content:"";position:absolute;inset:-6px}.spot::before{content:"";position:absolute;left:calc(50% - 5px);bottom:-13px;width:10px;height:10px;background:#0b0d18}
@@ -51,10 +50,10 @@ h1,h2,h3{font-weight:700;letter-spacing:-.035em}
 #price{padding:0 0 clamp(80px,10vw,150px)}#price .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:36px 80px;align-items:start}#price h2{font-size:clamp(34px,4vw,56px);margin-bottom:20px}#price .fine{font-size:16px;color:#4a525f;margin-top:16px}.rng{display:grid;gap:2px;margin-bottom:12px}.rng label{display:flex;justify-content:space-between;font-size:19px}.rng output{font-weight:700}.rng input{width:100%;height:36px;accent-color:#e85f0c;margin:0}#total{font-weight:700;font-size:clamp(52px,6vw,88px);line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#total+small{font-size:19px;margin-left:10px}
 </style>
 <style>#answers h2,#after h2,#ai h2,#end h2{font-size:clamp(32px,3.9vw,56px)!important;line-height:1.05}</style>
-<style>header a,header nav{color:#14161a}html,body{background:#d3ccbf}#hud{color:#fff}#answers{background:#14161a!important}.nogl .spot,.nogl #hud{display:none}.nogl #game{min-height:0;height:380px}#crowd{display:block;width:100%;height:auto;aspect-ratio:16/10;margin-top:12px;image-rendering:pixelated;cursor:pointer}#crewline{font:700 18px/1.3 Montserrat,sans-serif;font-variant-ligatures:none;margin-top:12px}#price .rng label{font-size:19px}</style>
+<style>header a,header nav{color:#14161a}html,body{background:#d8eeff}#hud{color:#fff}#answers{background:#14161a!important}.nogl .spot,.nogl #hud{display:none}.nogl #game{min-height:0;height:380px}#crowd{display:block;width:100%;height:auto;aspect-ratio:16/11;margin-top:12px;cursor:pointer}#crewline{font:700 18px/1.3 Montserrat,sans-serif;font-variant-ligatures:none;margin-top:12px}#price .rng label{font-size:19px}</style>
 <style>
 .br{display:block}#say0{top:92px;transition:opacity .25s}#say0 h1{font-size:clamp(32px,min(3.5vw,6.4svh),60px);line-height:1.02}#say0 p{max-width:21em;margin-top:14px}.zoom #say0{opacity:0}.zoom .spot{visibility:hidden}
-header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(#e4ddd0 55%,transparent);opacity:0;transition:opacity .25s;pointer-events:none}header .in{position:relative}body:has(.zoom) header::before{opacity:1}
+header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(#a9d5ff 55%,transparent);opacity:0;transition:opacity .25s;pointer-events:none}header .in{position:relative}body:has(.zoom) header::before{opacity:1}
 @media(max-width:999px){#say0{top:78px}#say0 h1{font-size:clamp(29px,8vw,56px)}#say0 p{margin-top:8px;font-size:17px}.spot{font-size:13px;padding:0 9px;min-height:30px}}
 </style>
 </head>

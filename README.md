@@ -12,7 +12,7 @@ The pricing section has its own block crew: one worker for every license on the 
 
 ## Why it stays light
 
-Everything is made of plain boxes. The scene is drawn small and scaled up, runs at 30 frames a second, and stops when it is off screen.
+Everything is made of plain boxes, and the block textures are worked out in code, so there are no image files to load. It stops when it is off screen, and slower machines automatically get a slightly softer picture.
 
 ## Files
 
