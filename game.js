@@ -221,7 +221,7 @@ function play() {
 
   const rightV = new V3(Math.cos(az), 0, -sin(az));
   function make(k) { const g = new THREE.Group(); s.add(g); const S = new Boxes(g, 3000), before = [], after = []; for (let i = 0; i < 6; i++) { before.push(new Boxes(g, 260)); after.push(new Boxes(g, 260)); } land(S, k.place === 'airport'); k.build(S, before, after); [S, ...before, ...after].forEach((o) => o.done()); after.forEach((o) => { o.m.visible = false; }); return Object.assign(k, { g, S, before, after, D: new Boxes(g, 1400, true, 0.072), fixed: new Set(), ours: new Set(), folks: k.walkers(), lift: { x: -6, d: 1, a: 0 } }); }
-  const opts = $$('#pick button'), wrap = (n) => (n + KINDS.length) % KINDS.length;
+  const opts = $$('#pick .o'), wrap = (n) => (n + KINDS.length) % KINDS.length;
   function enter(k) { // fill in the words and the score for this workplace
     wd = k.g ? k : make(k); ({ P, D, fixed, ours } = wd); wd.g.visible = true; tags.forEach((t, i) => { t.textContent = wd.data[i].q; t.classList.toggle('ok', fixed.has(i)); }); score(); $('#wh').textContent = wd.done; $('.proof', win).textContent = wd.proof; cv.setAttribute('aria-label', `${wd.aria} Six people have a problem. Use the six buttons to send your technician to help them.`); const n = KINDS.indexOf(k); opts.forEach((o, i) => o.setAttribute('aria-pressed', i === n)); $('#more').textContent = `Try the ${KINDS[wrap(n + 1)].place}`; Object.assign(me, { x: 2.9, z: 4.0, ry: 0.4, path: [], pose: 'stand' }); bits.length = 0;
   }
