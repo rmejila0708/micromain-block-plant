@@ -105,8 +105,8 @@ function play() {
   const az = 0.44, el = 0.6, dir = new V3(sin(az) * Math.cos(el), sin(el), Math.cos(az) * Math.cos(el)), view = { x: 0, y: 0, z: 0, u: 40, sx: 0, sy: 0 }, goal = { ...view }; let W = 1, H = 1, soft = 1, pan = false, px = 0; const tmp = new V3();
   function size() { W = game.clientWidth; H = game.clientHeight; pan = W < 1000 && W / H < 1.35; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75) * soft); r.setSize(W, H, false); aim(); Object.assign(view, goal); }
   function aim() { // u is screen pixels for one block unit
-    const home = pan ? Math.max(31, W / 11.5) : Math.min(W / 34, (H - 160) / 18.2); if (lookAt >= 0) { const c = P[lookAt].c; // one place to look at from the click until the pop-up closes
-      Object.assign(goal, { x: c[0], y: c[1], z: c[2], u: home * (pan ? 1.2 : 1.45), sx: pan ? 0 : (c[0] < 1.7 ? -0.2 : 0.2) * W, sy: pan ? -0.27 * H : 0 }); } else if (pan) Object.assign(goal, { x: state === 'walk' ? me.x : px, y: 0.8, z: 0.4, u: home, sx: 0, sy: H * 0.11 }); else Object.assign(goal, { x: 0, y: 0.4, z: -0.4, u: home, sx: Math.max(0, Math.min(W * 0.125, (W - home * 29.6) / 2)), sy: 44 });
+    const under = pan ? $('#say0 p').getBoundingClientRect().bottom - game.getBoundingClientRect().top + 14 : 0, home = pan ? Math.max(25, Math.min(W / 11.5, (H - under - 64) / 15)) : Math.min(W / 36, (H - 160) / 19); if (lookAt >= 0) { const c = P[lookAt].c; // one place to look at from the click until the pop-up closes
+      Object.assign(goal, { x: c[0], y: c[1], z: c[2], u: home * (pan ? 1.2 : 1.45), sx: pan ? 0 : (c[0] < 1.7 ? -0.2 : 0.2) * W, sy: pan ? -0.27 * H : 0 }); } else if (pan) Object.assign(goal, { x: state === 'walk' ? me.x : px, y: 0.8, z: 0.4, u: home, sx: 0, sy: under - H / 2 + home * 9.6 }); else Object.assign(goal, { x: 0, y: 0.4, z: -0.4, u: home, sx: Math.max(0, Math.min(W * 0.125, (W - home * 29.6) / 2)), sy: 44 });
   }
   const speed = {}; function glide(dt) { // starts gently, stops gently, never overshoots
     if (calm.matches) return Object.assign(view, goal); const o = 2 / 0.42, x = o * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
