@@ -49,7 +49,7 @@ function person(D, x, y, z, ry, o, pose, t, s = 1) {
   if (hat) { D.t = 4; H(0, 0.55, 0, 0.66, 0.2, 0.66, hat); H(0, 0.69, 0, 0.42, 0.1, 0.52, hat); H(0, 0.455, 0.07, 0.72, 0.055, 0.8, hat); D.t = 0; }
   if (pose === 'carry') { D.t = 1; part(0, 1.12, 0.6, 0, 0, 0, 0, 0, 0.72, 0.62, 0.62, '#b98652'); D.t = 6; part(0, 1.12, 0.6, 0, 0, 0, 0, 0, 0.13, 0.64, 0.64, '#e6cfa2'); D.t = 0; } if (pose === 'hold') { D.t = 6; part(0, 1.38, 0.66, 0.5, 0, 0, 0, 0, 0.3, 0.44, 0.06, '#17151c'); part(0, 1.38, 0.69, 0.5, 0, 0, 0, 0, 0.23, 0.34, 0.03, '#9ed0ff'); D.t = 0; }
 }
-const ORG = '#ff7a2a', WH = '#f7f6f1', YEL = '#ffd23f', DK = '#262b36', BL = '#2f6fd6', BLD = '#1f4fa3', ST = '#aeb9cc', STD = '#7f8ba3', WOOD = '#b98652';
+const ORG = '#ff7a2a', WH = '#f7f6f1', YEL = '#ffd23f', DK = '#14284f', BL = '#2f6fd6', BLD = '#1f4fa3', ST = '#aeb9cc', STD = '#7f8ba3', WOOD = '#b98652';
 const crew = [{ top: '#6fa5f2', skin: '#f3c3a0', hair: '#b5532a' }, { top: '#fbfaf5', leg: '#3a3550', skin: '#a8663f', hair: '#1c1210' }, { hat: WH, vest: ORG, skin: '#d99a6c' }, { hat: ORG, vest: ORG, skin: '#7a4a30' }, { hat: WH, vest: ORG, top: '#4c7a55', skin: '#f0b48a' }, { hat: ORG, vest: ORG, top: '#4c7a55', skin: '#c98757' }], HERO = { hat: YEL, vest: BL, top: '#fbfaf5', leg: DK };
 
 // ---- the stage
