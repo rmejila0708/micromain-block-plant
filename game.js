@@ -288,8 +288,8 @@ function play() {
 
   // ---- only while on screen; slower machines get a slightly softer picture
   let seen = true, prev = 0; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(game);
-  const tick = (dt) => { step(dt); people(dt); shoot(dt); r.render(s, cam); };
-  let slow = 0, count = 0; const frame = (t) => { requestAnimationFrame(frame); if (!seen || document.hidden || t - prev < (state === 'free' ? 30 : 12)) return; const gap = t - prev, dt = Math.min(0.06, gap / 1000); prev = t; tick(calm.matches && state === 'free' ? 0.0001 : dt); if (gap < 400) { slow += gap; if (++count === 60) { if (slow / 60 > 46 && soft > 0.5) { soft -= 0.25; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75) * soft); r.setSize(W, H, false); r.render(s, cam); } slow = count = 0; } } };
+  const tick = (dt, late = 0) => { for (let q = late; q > 0; q -= 0.05) step(Math.min(q, 0.05)); step(dt); people(dt); shoot(dt + late); r.render(s, cam); };
+  let slow = 0, count = 0; const frame = (t) => { requestAnimationFrame(frame); if (!seen || document.hidden || t - prev < (state === 'free' ? 30 : 12)) return; const gap = t - prev, dt = Math.min(0.06, gap / 1000); prev = t; tick(calm.matches && state === 'free' ? 0.0001 : dt, state === 'free' ? 0 : clamp(gap / 1000 - dt, 0, 1.2)); if (gap < 400) { slow += gap; if (++count === 30) { if (slow / 30 > 46 && soft > 0.5) { soft -= 0.25; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75) * soft); r.setSize(W, H, false); r.render(s, cam); } slow = count = 0; } } };
   addEventListener('resize', size); { const w = new URLSearchParams(location.search).get('industry') || ''; keep(); enter(KINDS.find((k) => k.name.toLowerCase() === w.toLowerCase()) || KINDS[0]); } px = -1.5; size(); tick(0.001); game.classList.add('ready'); requestAnimationFrame(frame);
 }
 
