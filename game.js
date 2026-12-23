@@ -84,7 +84,11 @@ function play() {
     if (calm.matches) return Object.assign(view, goal); const o = 2 / 0.42, x = o * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
     for (const n in goal) { const d = view[n] - goal[n], v = speed[n] || 0, t = (v + o * d) * dt; speed[n] = (v - o * t) * e; view[n] = goal[n] + (d + t) * e; }
   }
-  function shoot(dt) { aim(); game.classList.toggle('zoom', lookAt >= 0); glide(dt); const u = view.u, a = view.sx / u, b = view.sy / u; cam.left = -W / 2 / u - a; cam.right = W / 2 / u - a; cam.top = H / 2 / u + b; cam.bottom = -H / 2 / u + b; cam.position.set(view.x, view.y, view.z).addScaledVector(dir, 60); cam.lookAt(view.x, view.y, view.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); tags.forEach((t, i) => { tmp.set(...P[i].t).project(cam); t.style.transform = `translate(-50%,-100%) translate(${Math.round((tmp.x + 1) / 2 * W)}px,${Math.round((1 - tmp.y) / 2 * H)}px)`; }); }
+  function shoot(dt) { aim(); game.classList.toggle('zoom', lookAt >= 0); glide(dt); const u = view.u, a = view.sx / u, b = view.sy / u; cam.left = -W / 2 / u - a; cam.right = W / 2 / u - a; cam.top = H / 2 / u + b; cam.bottom = -H / 2 / u + b; cam.position.set(view.x, view.y, view.z).addScaledVector(dir, 60); cam.lookAt(view.x, view.y, view.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); tags.forEach((t, i) => { tmp.set(...P[i].t).project(cam); t.style.transform = `translate(-50%,-100%) translate(${Math.round((tmp.x + 1) / 2 * W)}px,${Math.round((1 - tmp.y) / 2 * H)}px)`; }); speak(dt); }
+
+  // ---- the person who was helped says thank you, in a bubble that follows them
+  const LINES = ['Thank you!', 'Thanks, just in time!', 'Thank you so much!', 'Thanks, you fixed it!', 'Thank you, it works!', 'Thanks, that’s what I needed!'], thx = $('#thx'); let said = null;
+  function speak(dt) { if (said && ((said.l -= dt) <= 0 || said.w !== wd || slide || state === 'won')) said = null; const a = said && wd.act[said.i]; thx.classList.toggle('on', !!a); if (!a) return; tmp.set(a.x, 2.75, a.z).project(cam); const half = thx.offsetWidth / 2 + 10; thx.style.left = `${Math.round(clamp((tmp.x + 1) / 2 * W, half, W - half))}px`; thx.style.top = `${Math.round(Math.max(110, (1 - tmp.y) / 2 * H))}px`; }
 
   // ---- walking: two aisles, joined by two gaps
   const side = () => (me.z > 0.4 ? 1 : 0), aisle = [-2.4, 3.8];
@@ -95,7 +99,7 @@ function play() {
   const face = (i) => { me.ry = Math.atan2(P[i].c[0] - me.x, P[i].c[2] - me.z); };
   function arrive() { const i = me.go; face(i); if (pan) px = clamp(P[i].c[0], -7, 7); if (fixed.has(i)) { state = 'talk'; return show(i); } state = 'work'; me.hold = calm.matches ? 0.01 : 0.7; }
   function burst(x, y, z, n) { if (calm.matches) return; for (let i = 0; i < n; i++) bits.push({ x, y, z, vx: (Math.random() - 0.5) * 9, vy: 4 + Math.random() * 6, vz: (Math.random() - 0.5) * 9, l: 0.7 + Math.random() * 0.6, c: [YEL, WH, ORG, '#8dbcff'][i % 4], s: 0.16 + Math.random() * 0.14 }); }
-  function mend(i) { fixed.add(i); wd.before[i].m.visible = false; wd.after[i].m.visible = true; tags[i].classList.add('ok'); score(); burst(...P[i].c, 34); [0, 5, 9, 12].forEach((n, q) => beep(392 * 2 ** (n / 12), q * 0.07, 0.09)); state = 'talk'; later(() => show(i), 480); }
+  function mend(i) { fixed.add(i); wd.before[i].m.visible = false; wd.after[i].m.visible = true; tags[i].classList.add('ok'); score(); said = { i, l: 4, w: wd }; thx.textContent = LINES[i]; burst(...P[i].c, 34); [0, 5, 9, 12].forEach((n, q) => beep(392 * 2 ** (n / 12), q * 0.07, 0.09)); state = 'talk'; later(() => show(i), 480); }
 
   // ---- three workplaces on the same piece of land. Each one has six problems in the same six spots.
   const RED = '#ff3b1f', GRN = '#45c077', TEAL = '#46b3a5', INK = '#4a6190';
@@ -246,7 +250,7 @@ function play() {
     [[x4, z4, PI, 'hold', 2.4], [x4 + 1.6, z4, PI, 'reach', 2.4], [x4 + 0.8, z4, PI, w, 2]],
     [[8.4, 0.3, PI, 'reach', 2, 'carry'], [7.3, 3.5, 0.4, 'carryon', 0.7], [8.4, 0.3, PI, 'reach', 1.4, 'carry'], [6.1, 0.0, -PI / 2, 'carryon', 0.7]]][i]; };
   function busy(i, dt, won) {
-    const [fx, fz] = wd.folk[i] || [pace(), -1.7], R = rounds(i), a = wd.act[i] ||= { x: fx, z: fz, ry: 0.4, k: -1, wait: 1.4, go: 'walk' }; let pose = 'cheer', face = 0.4;
+    const [fx, fz] = wd.folk[i] || [pace(), -1.7], R = rounds(i), a = wd.act[i] ||= { x: fx, z: fz, ry: 0.4, k: -1, wait: 2.6, go: 'walk' }; let pose = 'cheer', face = won ? 0.4 : Math.atan2(me.x - a.x, me.z - a.z);
     if (!won) { if (a.wait > 0) { a.wait -= dt; if (a.k >= 0) [, , face, pose] = R[a.k]; if (a.wait <= 0) { a.go = R[a.k]?.[5] || 'walk'; a.k = (a.k + 1) % R.length; a.wait = 0; } } else { const [x, z, , , w] = R[a.k], dx = x - a.x, dz = z - a.z, d = Math.hypot(dx, dz), m = 1.7 * dt; pose = a.go; face = d > 0.01 ? Math.atan2(dx, dz) : a.ry; if (d <= m) { a.x = x; a.z = z; a.wait = w || 0.001; } else { a.x += dx / d * m; a.z += dz / d * m; } } }
     const turn = Math.atan2(sin(face - a.ry), Math.cos(face - a.ry)); a.ry += turn * (1 - Math.exp(-12 * dt)); person(D, a.x, 0, a.z, a.ry, wd.crew[i], pose, T + i * 0.7, 1.06);
   }
