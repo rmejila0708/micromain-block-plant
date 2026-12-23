@@ -12,6 +12,8 @@ The customer results have three small animated scenes: costs dropping by half, s
 
 The questions section has a small scene for each question, and the closing section shows a full workday at the plant.
 
+There are three workplaces: manufacturing (the default), healthcare and an airport. Use the arrows, the three buttons or a swipe. To open one directly, add `?industry=healthcare` or `?industry=airport` to the link.
+
 The pricing section has its own block crew: one worker for every license on the sliders.
 
 ## Why it stays light
