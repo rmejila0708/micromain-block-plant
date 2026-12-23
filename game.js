@@ -292,7 +292,7 @@ function play() {
   function finish() { card.classList.remove('on'); state = 'won'; now = lookAt = -1; game.classList.add('open'); px = 0; [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => beep(262 * 2 ** (n / 12), i * 0.11, 0.16)); const l = all(); win.classList.remove('mine'); $('#wh').textContent = wd.done; $('.lead', win).textContent = l.length ? 'You said these happen to you. Here is what fixes them:' : 'You helped all six people. Here is what did it:'; rows(l.length ? l : wd.data, false); $('#copy').textContent = 'Copy my list'; later(() => { win.classList.add('on'); win.focus({ preventScroll: true }); }, calm.matches ? 0 : 2300); }
   $('#copy').onclick = async (e) => { try { await navigator.clipboard.writeText(`${intro()}\n\n${words()}`); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy blocked by browser'; } };
   $('#again').onclick = () => { fixed.clear(); wd.before.forEach((o) => { o.m.visible = true; }); wd.after.forEach((o) => { o.m.visible = false; }); tags.forEach((t) => t.classList.remove('ok')); segs.forEach((t) => t.classList.remove('on')); $('#count').textContent = '0 of 6 helped'; bits.length = 0; close(false); cv.focus({ preventScroll: true }); };
-  tags.forEach((b, i) => { b.onclick = () => { if (moved <= 6) go(i); }; }); $$('.x').forEach((b) => { b.onclick = () => close(); });
+  tags.forEach((b, i) => { b.onclick = () => { if (moved <= 40) go(i); }; }); $$('.x').forEach((b) => { b.onclick = () => close(); });
 
   // ---- controls
   const keys = {}; let sx = null, s0 = 0, moved = 0;
