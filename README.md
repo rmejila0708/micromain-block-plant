@@ -8,6 +8,8 @@ Live page: https://rmejila0708.github.io/micromain-block-plant/
 
 Click or tap a problem. On a computer, click the factory first to use the arrow keys and Enter.
 
+The customer results have three small animated scenes: costs dropping by half, savings stacking up, and shops being repaired after storms.
+
 The pricing section has its own block crew: one worker for every license on the sliders.
 
 ## Why it stays light

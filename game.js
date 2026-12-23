@@ -210,3 +210,46 @@ seatsText(); function seatsText() { $('#crewline').textContent = ''; }
 new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); try { init(); } catch { pc.remove(); } } }, { rootMargin: '500px' }).observe(pc);
 const run = (t) => { requestAnimationFrame(run); if (!K || !live || document.hidden || calm.matches || t - last < 32) return; const dt = Math.min(0.06, (t - last) / 1000); last = t; draw(dt); }; requestAnimationFrame(run);
 }
+
+// ---- three small scenes for the customer results
+{
+const cs = $$('.mini'), ctx = cs.map((q) => q.getContext('2d')); let K, D, B, live = false, last = 0, T = 0;
+const GOLD = '#ffcf33', GRS = ['#6fae45', '#79b84c', '#68a641'], DRT = ['#8b6242', '#7d5739', '#946a48'], ease = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+const tech = { hat: WH, vest: ORG, skin: '#d99a6c' }, clerk = { top: BL, skin: '#a8663f', hair: '#1c1210' }, fixer = { hat: YEL, vest: BL, top: '#fbfaf5', leg: DK, skin: '#f0b48a' };
+const coin = (x, y, z, s = 1, ry = 0) => { D.k(4).b(x, y, z, 0.8 * s, 0.8 * s, 0.8 * s, GOLD, ry); if (s > 0.9 && !ry) D.k(6).b(x, y + 0.28, z + 0.4, 0.26, 0.26, 0.03, '#c98a10'); };
+const show = [
+  () => { // costs: 25 blocks go down to 12, which is 52% less
+    const t = T % 9.5, gone = clamp((t - 1.4) / 0.24, 0, 13), back = t > 8.6 ? (t - 8.6) / 0.9 : 0;
+    for (let i = 0; i < 25; i++) { const k = 24 - i, r = (i / 5) | 0, x = -1.1 + (i % 5) * 0.86, y = r * 0.82, out = clamp(gone - k, 0, 1); if (k >= 13 || out <= 0) coin(x, y, -0.7); else if (back) coin(x, y + (1 - ease(back)) * 3, -0.7, Math.max(0.02, ease(back))); else if (out < 1) coin(x + out * 0.6, y + out * 1.6, -0.7 + out * 0.8, 1 - out * 0.95, out * 3); }
+    const busy = t > 1.4 && t < 4.6, win = t >= 4.8 && t < 8.4; person(D, -2.6, 0, 0.9, busy ? 2.3 : 0.5, tech, busy ? 'work' : win ? 'cheer' : 'stand', T, 1.05); D.at(); if (win) for (let i = 0; i < 3; i++) D.k(6).b(2.75, 2.5 - i * 0.24 - Math.abs(sin(T * 3)) * 0.2, 0.6, 1.1 - i * 0.36, 0.24, 0.3, '#2f9e5b'); if (win) D.b(2.75, 2.74 - Math.abs(sin(T * 3)) * 0.2, 0.6, 0.36, 0.8, 0.3, '#2f9e5b');
+  },
+  () => { // savings: nine gold bars, $25K each, while one person works through the tickets
+    const t = T % 9, n = 9; for (let i = 0; i < n; i++) { const q = (t - 0.6 - i * 0.55) / 0.5; if (q <= 0) continue; const f = q < 1 ? (1 - q * q) * 4.5 : 0, away = t > 8.3 ? ease((t - 8.3) / 0.7) : 0, s = 1 - away, x = 1.2 + (i % 3) * 0.98, y = 0.02 + ((i / 3) | 0) * 0.46; if (s > 0.03) D.k(4).b(x, y + f, 0.75, 0.9 * s, 0.42 * s, 1.5 * s, GOLD).k(6).b(x, y + f + 0.42 * s, 0.75, 0.56 * s, 0.03, 1.1 * s, '#ffe48a'); }
+    const full = t > 5.8 && t < 8.3; person(D, -1.9, 0, -1.35, 0.15, clerk, full ? 'cheer' : 'sit', T, 1.05); D.at(); if (!full) for (let i = 0; i < 4; i++) { const q = (T * 0.55 + i / 4) % 1; D.k(6).b(-3.2 + q * 2.7, 1.24, -0.2, 0.42, 0.04, 0.52, q > 0.5 ? '#c9f0d5' : '#fffdf4'); if (q > 0.5) D.b(-3.2 + q * 2.7, 1.28, -0.2, 0.16, 0.03, 0.16, '#2f9e5b'); }
+    if (full) for (let i = 0; i < 6; i++) { const q = (T * 0.8 + i / 6) % 1; D.k(6).b(1.2 + (i % 3) * 0.98, 1.5 + q * 1.8, 0.4 + (i % 2) * 0.6, 0.14, 0.14, 0.14, '#fff6c9', q * 4); }
+  },
+  () => { // storms: the wind takes the roofs off, the work orders put them back
+    const t = T % 10, sx = -6 + t * 2.1, on = t < 5.6, X = [-2.5, 0, 2.5]; let wx = -3.6, pose = 'stand', ry = 0.4;
+    X.forEach((x, i) => { const hit = (x + 6) / 2.1, fix = hit + 2.1, a = t < hit ? 0 : t < fix ? clamp((t - hit) / 0.6, 0, 1) : 1 - clamp((t - fix) / 0.35, 0, 1), c = [ORG, BL, '#46b3a5'][i]; for (let q = 0; q < 3; q++) for (let z = 0; z < 2; z++) { const g = a * (1 + ((q + z) % 2) * 0.5); D.k(4).b(x - 0.62 + q * 0.62 + g * (q - 0.4) * 0.9, 1.62 + g * 1.5 * (1 - a * 0.9) - a * 1.55 * (a >= 1 ? 1 : 0), -1.55 + z * 0.8 + (a > 0 ? g * 1.25 : 0), 0.6, 0.22, 0.78, (q + z) % 2 ? WH : c, a * (q + 1)); } if (t > hit + 0.6 && t < fix) D.k(6).b(x, 2.3 + Math.abs(sin(T * 6)) * 0.2, -1.1, 0.22, 0.62, 0.22, '#e8450f').b(x, 2.02 + Math.abs(sin(T * 6)) * 0.2, -1.1, 0.22, 0.18, 0.22, '#e8450f'); });
+    const stops = X.map((x) => [(x + 6) / 2.1 + 2.1, x + 0.15]); if (t < stops[0][0] - 0.9) wx = -3.3; else { let from = -3.3; for (const [at2, x] of stops) { if (t < at2 - 0.35) { const q = clamp((t - (at2 - 0.9)) / 0.55, 0, 1); wx = lerp(from, x, q); pose = q > 0 ? 'walk' : 'stand'; ry = PI / 2; break; } wx = x; from = x; if (t < at2 + 0.3) { pose = 'work'; ry = PI; break; } } } if (t > stops[2][0] + 0.4) { pose = 'cheer'; ry = 0.3; } person(D, wx, 0, 0.95, ry, fixer, pose, T, 1.05); D.at();
+    if (on) for (let i = 0; i < 84; i++) { const h = i / 84, r = 0.22 + h ** 1.6 * 1.35, a = T * 7 + i * 2.39996; D.k(0).b(sx + Math.cos(a) * r + sin(T * 3 + h * 4) * 0.18, 0.1 + h * 3.9, -0.4 + sin(a) * r * 0.8, 0.26 + h * 0.3, 0.2, 0.26 + h * 0.3, i % 3 ? '#e4e9f0' : '#aab4c4', a); }
+    if (on) for (let i = 0; i < 16; i++) { const q = (T * 2 + i / 16) % 1; D.k(6).b(-3.6 + ((i * 37) % 72) / 10 + q * 0.7, 3.8 - q * 3.8, -1.8 + ((i * 53) % 40) / 10, 0.05, 0.4, 0.05, '#cfe6ff'); }
+  }];
+function base(b, i) {
+  for (let x = -4; x <= 4; x++) for (let z = -3; z <= 2; z++) { b.k(5).b(x, -0.3, z, 1, 0.3, 1, GRS[(x * 5 + z * 3 + 60) % 3]); if (z === 2 || x === 4) b.b(x, -1.1, z, 1, 0.8, 1, DRT[(x + z * 2 + 60) % 3]); }
+  if (i === 0) { b.k(2).b(1.6, 0, -2.6, 3.4, 2.3, 0.9, '#b5644e').k(4).b(1.6, 2.3, -2.6, 3.7, 0.2, 1.1, DK).b(2.7, 2.5, -2.6, 0.5, 1.5, 0.5, '#8d9096').k(1).b(-3.2, 0, -2, 0.9, 0.8, 0.9, WOOD); for (let q = 0; q < 3; q++) b.k(4).b(0.5 + q * 1.1, 1.0, -2.13, 0.7, 0.8, 0.05, '#a9dcf5'); }
+  if (i === 1) { b.k(1).b(-1.9, 0, -0.2, 3.2, 1.2, 0.8, WOOD).k(6).b(-1.9, 1.2, -0.2, 3.3, 0.04, 0.6, '#5b4630').k(2).b(-1.9, 0, -2.6, 3.6, 3, 0.5, '#e9dcc0').k(4).b(-1.9, 1.4, -2.32, 2.4, 1.1, 0.06, '#a9dcf5').b(-1.9, 3, -2.6, 3.9, 0.25, 0.8, '#46b3a5').b(-2.0, 0.5, -1.35, 0.6, 0.1, 0.6, DK); [2.4].forEach((x) => { for (let q = 0; q < 6; q++) b.k(1).b(x + q * 0.09, q * 0.55, -1.9, 0.42, 0.55, 0.42, q % 2 ? '#a77c4c' : '#94693c'); [[0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9], [0.7, 0.7], [-0.7, -0.7]].forEach(([p, z]) => b.k(5).b(x + 0.5 + p * 0.55, 3.25, -1.9 + z * 0.55, 0.62, 0.2, 0.62, '#4a9a42').b(x + 0.5 + p * 1.15, 3.0, -1.9 + z * 1.15, 0.56, 0.2, 0.56, '#3f8a3a')); b.b(x + 0.5, 3.3, -1.9, 0.6, 0.3, 0.6, '#4a9a42'); }); }
+  if (i === 2) [-2.5, 0, 2.5].forEach((x, q) => { b.k(2).b(x, 0, -1.15, 1.8, 1.6, 1.5, ['#f0e4cd', '#e2ddd2', '#f0e4cd'][q]).k(6).b(x - 0.4, 0, -0.39, 0.56, 1.15, 0.04, DK).k(4).b(x + 0.42, 0.5, -0.39, 0.66, 0.66, 0.05, '#a9dcf5'); });
+  b.done(); b.m.visible = false;
+}
+function start() { K = studio(document.createElement('canvas'), 7); D = new Boxes(K.s, 700, true, 0.09); B = cs.map((_, i) => { const b = new Boxes(K.s, 260); base(b, i); return b; }); size(); }
+function size() { const w = cs[0].clientWidth, h = cs[0].clientHeight, p = Math.min(devicePixelRatio || 1, 1.75), u = w / 10.4, a = 0.42, e = 0.5; K.r.setPixelRatio(p); K.r.setSize(w, h, false); cs.forEach((q) => { q.width = K.r.domElement.width; q.height = K.r.domElement.height; }); Object.assign(K.cam, { left: -w / 2 / u, right: w / 2 / u, top: h / 2 / u, bottom: -h / 2 / u }); K.cam.position.set(sin(a) * Math.cos(e) * 40, 1 + sin(e) * 40, -0.4 + Math.cos(a) * Math.cos(e) * 40); K.cam.lookAt(0, 1, -0.4); K.cam.updateProjectionMatrix(); draw(); }
+function draw() { show.forEach((f, i) => { B.forEach((b, q) => { b.m.visible = q === i; }); D.n = 0; D.at(); f(); D.done(); K.r.render(K.s, K.cam); ctx[i].clearRect(0, 0, cs[i].width, cs[i].height); ctx[i].drawImage(K.r.domElement, 0, 0); }); }
+if (cs.length) {
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); if (calm.matches) T = 6.8; try { start(); } catch { cs.forEach((q) => q.remove()); } } }, { rootMargin: '500px' }).observe($('#proof'));
+  new IntersectionObserver(([e]) => { live = e.isIntersecting; }).observe($('#proof')); addEventListener('resize', () => { if (K) size(); });
+  const run = (t) => { requestAnimationFrame(run); if (!K || !live || document.hidden || calm.matches || t - last < 32) return; T += Math.min(0.06, (t - last) / 1000); last = t; draw(); }; requestAnimationFrame(run);
+  // the numbers count up once
+  const nums = $$('.story b'); if (!calm.matches) new IntersectionObserver((es, ob) => { if (!es.some((e) => e.isIntersecting)) return; ob.disconnect(); const s = nums.map((n) => n.textContent.match(/^(\D*)(\d+)(.*)$/)), t0 = performance.now(); nums.forEach((n, i) => { n.setAttribute('aria-label', s[i][0]); }); const f = (t) => { const q = clamp((t - t0) / 1400, 0, 1), v = 1 - (1 - q) ** 3; nums.forEach((n, i) => { n.textContent = s[i][1] + Math.round(+s[i][2] * v) + s[i][3]; }); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: 0.4 }).observe($('.stories'));
+}
+}
