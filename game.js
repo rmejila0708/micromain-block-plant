@@ -371,11 +371,14 @@ function base(b, i) {
 }
 function start() { K = studio(document.createElement('canvas'), 7); D = new Boxes(K.s, 700, true, 0.09); B = cs.map((_, i) => { const b = new Boxes(K.s, 260); base(b, i); return b; }); size(); }
 function size() { const w = cs[0].clientWidth, h = cs[0].clientHeight, p = Math.min(devicePixelRatio || 1, 1.75), u = w / 10.4, a = 0.42, e = 0.5; K.r.setPixelRatio(p); K.r.setSize(w, h, false); cs.forEach((q) => { q.width = K.r.domElement.width; q.height = K.r.domElement.height; }); Object.assign(K.cam, { left: -w / 2 / u, right: w / 2 / u, top: h / 2 / u, bottom: -h / 2 / u }); K.cam.position.set(sin(a) * Math.cos(e) * 40, 1 + sin(e) * 40, -0.4 + Math.cos(a) * Math.cos(e) * 40); K.cam.lookAt(0, 1, -0.4); K.cam.updateProjectionMatrix(); draw(); }
-function draw() { show.forEach((f, i) => { B.forEach((b, q) => { b.m.visible = q === i; }); D.n = 0; D.at(); f(); D.done(); K.r.render(K.s, K.cam); ctx[i].clearRect(0, 0, cs[i].width, cs[i].height); ctx[i].drawImage(K.r.domElement, 0, 0); }); }
+// one scene plays at a time, the other two rest on their finished picture
+const REST = [18 * PI / 7, 18 * PI / 7, 21 * PI / 7], LOOP = [9.5, 9, 10]; let turn = 0, gone = 0;
+function paint(i, t) { T = t; B.forEach((b, q) => { b.m.visible = q === i; }); D.n = 0; D.at(); show[i](); D.done(); K.r.render(K.s, K.cam); ctx[i].clearRect(0, 0, cs[i].width, cs[i].height); ctx[i].drawImage(K.r.domElement, 0, 0); }
+function draw() { show.forEach((_, i) => paint(i, REST[i] + (i === turn ? gone : 0))); }
 if (cs.length) {
-  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); if (calm.matches) T = 6.8; try { start(); } catch { cs.forEach((q) => q.remove()); } } }, { rootMargin: '500px' }).observe($('#proof'));
+  new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { ob.disconnect(); try { start(); } catch { cs.forEach((q) => q.remove()); } } }, { rootMargin: '500px' }).observe($('#proof'));
   new IntersectionObserver(([e]) => { live = e.isIntersecting; }).observe($('#proof')); addEventListener('resize', () => { if (K) size(); });
-  const run = (t) => { requestAnimationFrame(run); if (!K || !live || document.hidden || calm.matches || t - last < 32) return; T += Math.min(0.06, (t - last) / 1000); last = t; draw(); }; requestAnimationFrame(run);
+  const run = (t) => { requestAnimationFrame(run); if (!K || !live || document.hidden || calm.matches || t - last < 32) return; gone += Math.min(0.06, (t - last) / 1000); last = t; if (gone >= LOOP[turn]) { paint(turn, REST[turn]); turn = (turn + 1) % 3; gone = 0; } paint(turn, REST[turn] + gone); }; requestAnimationFrame(run);
   // the numbers count up once
   const nums = $$('.story b'); if (!calm.matches) new IntersectionObserver((es, ob) => { if (!es.some((e) => e.isIntersecting)) return; ob.disconnect(); const s = nums.map((n) => n.textContent.match(/^(\D*)(\d+)(.*)$/)), t0 = performance.now(); nums.forEach((n, i) => { n.setAttribute('aria-label', s[i][0]); }); const f = (t) => { const q = clamp((t - t0) / 1400, 0, 1), v = 1 - (1 - q) ** 3; nums.forEach((n, i) => { n.textContent = s[i][1] + Math.round(+s[i][2] * v) + s[i][3]; }); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: 0.4 }).observe($('.stories'));
 }
